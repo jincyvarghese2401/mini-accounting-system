@@ -1,0 +1,85 @@
+@model TrialBalanceViewModel
+@{
+    ViewData["Title"] = "Trial Balance";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Trial Balance</h1>
+        <div class="text-muted">Closing balance of each account</div>
+    </div>
+    <button type="button" class="btn btn-outline-secondary d-print-none" onclick="window.print()">Print</button>
+</div>
+
+<div class="card mb-3 d-print-none">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label" for="from">From</label>
+                <input type="date" id="from" name="from" class="form-control" value="@Format.DateInput(Model.From)" />
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label" for="to">To</label>
+                <input type="date" id="to" name="to" class="form-control" value="@Format.DateInput(Model.To)" />
+            </div>
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary">Show</button>
+                <a class="btn btn-outline-secondary" asp-action="TrialBalance">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card table-card">
+    @if (Model.Rows.Count == 0)
+    {
+        <div class="empty-state">No transactions found for this period.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Account</th>
+                        <th>Type</th>
+                        <th class="num">Debit</th>
+                        <th class="num">Credit</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Rows)
+                    {
+                        <tr>
+                            <td>@row.Code</td>
+                            <td>@row.Name</td>
+                            <td>@row.Type</td>
+                            <td class="num">@(row.Net > 0 ? Format.Amount(row.Net) : "")</td>
+                            <td class="num">@(row.Net < 0 ? Format.Amount(-row.Net) : "")</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-total">
+                        <td colspan="3">Total</td>
+                        <td class="num">@Format.Amount(Model.TotalDebit)</td>
+                        <td class="num">@Format.Amount(Model.TotalCredit)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    }
+</div>
+
+@if (Model.Rows.Count > 0)
+{
+    if (Model.TotalDebit == Model.TotalCredit)
+    {
+        <p class="mt-3 balance-ok">The trial balance is balanced.</p>
+    }
+    else
+    {
+        <p class="mt-3 balance-bad">The trial balance is NOT balanced. Please check your entries.</p>
+    }
+}

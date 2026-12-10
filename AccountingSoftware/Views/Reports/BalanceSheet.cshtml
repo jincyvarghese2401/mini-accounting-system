@@ -1,0 +1,97 @@
+@model BalanceSheetViewModel
+@{
+    ViewData["Title"] = "Balance Sheet";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Balance Sheet</h1>
+        <div class="text-muted">Assets, liabilities and equity</div>
+    </div>
+    <button type="button" class="btn btn-outline-secondary d-print-none" onclick="window.print()">Print</button>
+</div>
+
+<div class="card mb-3 d-print-none">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label" for="asOf">As of date</label>
+                <input type="date" id="asOf" name="asOf" class="form-control" value="@Format.DateInput(Model.AsOf)" />
+            </div>
+            <div class="col-md-9">
+                <button type="submit" class="btn btn-primary">Show</button>
+                <a class="btn btn-outline-secondary" asp-action="BalanceSheet">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card table-card h-100">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th colspan="2">Assets</th></tr></thead>
+                    <tbody>
+                        @foreach (var line in Model.Assets)
+                        {
+                            <tr><td>@line.Code - @line.Name</td><td class="num">@Format.Amount(line.Amount)</td></tr>
+                        }
+                        @if (Model.Assets.Count == 0)
+                        {
+                            <tr><td colspan="2" class="text-muted">No assets recorded.</td></tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-total"><td>Total Assets</td><td class="num">@Format.Amount(Model.TotalAssets)</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card table-card h-100">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead><tr><th colspan="2">Liabilities</th></tr></thead>
+                    <tbody>
+                        @foreach (var line in Model.Liabilities)
+                        {
+                            <tr><td>@line.Code - @line.Name</td><td class="num">@Format.Amount(line.Amount)</td></tr>
+                        }
+                        @if (Model.Liabilities.Count == 0)
+                        {
+                            <tr><td colspan="2" class="text-muted">No liabilities recorded.</td></tr>
+                        }
+                        <tr class="table-total"><td>Total Liabilities</td><td class="num">@Format.Amount(Model.TotalLiabilities)</td></tr>
+                    </tbody>
+                    <thead><tr><th colspan="2">Equity</th></tr></thead>
+                    <tbody>
+                        @foreach (var line in Model.Equity)
+                        {
+                            <tr><td>@line.Code - @line.Name</td><td class="num">@Format.Amount(line.Amount)</td></tr>
+                        }
+                        <tr>
+                            <td>@(Model.NetProfit >= 0 ? "Profit for the period" : "Loss for the period")</td>
+                            <td class="num">@Format.Amount(Model.NetProfit)</td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr class="table-total"><td>Total Equity</td><td class="num">@Format.Amount(Model.TotalEquity)</td></tr>
+                        <tr class="table-total"><td>Liabilities + Equity</td><td class="num">@Format.Amount(Model.TotalLiabilities + Model.TotalEquity)</td></tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+@if (Model.TotalAssets == Model.TotalLiabilities + Model.TotalEquity)
+{
+    <p class="mt-3 balance-ok">Assets equal liabilities plus equity. The balance sheet is balanced.</p>
+}
+else
+{
+    <p class="mt-3 balance-bad">The balance sheet is NOT balanced. Please check your entries and account types.</p>
+}

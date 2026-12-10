@@ -1,0 +1,101 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Dashboard</h1>
+        <div class="text-muted">A quick look at your books</div>
+    </div>
+    <a class="btn btn-primary" asp-controller="Journal" asp-action="Create">+ New Journal Entry</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card h-100"><div class="card-body">
+            <div class="stat-label">Total Assets</div>
+            <div class="stat-value">@Format.Amount(Model.TotalAssets)</div>
+        </div></div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card stat-orange h-100"><div class="card-body">
+            <div class="stat-label">Total Liabilities</div>
+            <div class="stat-value">@Format.Amount(Model.TotalLiabilities)</div>
+        </div></div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card stat-green h-100"><div class="card-body">
+            <div class="stat-label">Total Income</div>
+            <div class="stat-value">@Format.Amount(Model.TotalIncome)</div>
+        </div></div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card stat-card stat-red h-100"><div class="card-body">
+            <div class="stat-label">Total Expenses</div>
+            <div class="stat-value">@Format.Amount(Model.TotalExpenses)</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card table-card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span>Recent Journal Entries</span>
+                <a class="small" asp-controller="Journal" asp-action="Index">View all</a>
+            </div>
+            @if (Model.RecentEntries.Count == 0)
+            {
+                <div class="empty-state">No journal entries yet. Create your first entry to get started.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Reference</th>
+                                <th>Narration</th>
+                                <th class="num">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var entry in Model.RecentEntries)
+                            {
+                                <tr>
+                                    <td>@Format.Date(entry.Date)</td>
+                                    <td><a asp-controller="Journal" asp-action="Details" asp-route-reference="@entry.Reference">@entry.Reference</a></td>
+                                    <td>@entry.Narration</td>
+                                    <td class="num">@Format.Amount(entry.Amount)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card mb-3">
+            <div class="card-body">
+                <div class="stat-label text-muted small text-uppercase">Net Profit</div>
+                <div class="stat-value fs-3 fw-semibold @(Model.NetProfit >= 0 ? "balance-ok" : "balance-bad")">@Format.Amount(Model.NetProfit)</div>
+                <hr />
+                <div class="d-flex justify-content-between"><span class="text-muted">Accounts</span><strong>@Model.AccountCount</strong></div>
+                <div class="d-flex justify-content-between"><span class="text-muted">Journal entries</span><strong>@Model.EntryCount</strong></div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header">Quick Links</div>
+            <div class="list-group list-group-flush">
+                <a class="list-group-item list-group-item-action" asp-controller="Accounts" asp-action="Create">Add an account</a>
+                <a class="list-group-item list-group-item-action" asp-controller="Reports" asp-action="TrialBalance">Trial balance</a>
+                <a class="list-group-item list-group-item-action" asp-controller="Reports" asp-action="ProfitAndLoss">Profit &amp; loss</a>
+                <a class="list-group-item list-group-item-action" asp-controller="Reports" asp-action="BalanceSheet">Balance sheet</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,100 @@
+@model LedgerViewModel
+@{
+    ViewData["Title"] = "Account Ledger";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Account Ledger</h1>
+        <div class="text-muted">All transactions of one account</div>
+    </div>
+    @if (Model.AccountName != null)
+    {
+        <button type="button" class="btn btn-outline-secondary d-print-none" onclick="window.print()">Print</button>
+    }
+</div>
+
+<div class="card mb-3 d-print-none">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label" for="accountCode">Account</label>
+                <select id="accountCode" name="accountCode" class="form-select" required>
+                    <option value="">-- Select account --</option>
+                    @foreach (var account in Model.Accounts)
+                    {
+                        <option value="@account.Value" selected="@(Model.AccountCode == account.Value)">@account.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label" for="from">From</label>
+                <input type="date" id="from" name="from" class="form-control" value="@Format.DateInput(Model.From)" />
+            </div>
+            <div class="col-sm-6 col-md-2">
+                <label class="form-label" for="to">To</label>
+                <input type="date" id="to" name="to" class="form-control" value="@Format.DateInput(Model.To)" />
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary">Show</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@if (Model.AccountName == null)
+{
+    <div class="card"><div class="empty-state">Select an account to see its ledger.</div></div>
+}
+else
+{
+    <h5 class="mb-3">@Model.AccountCode - @Model.AccountName</h5>
+    <div class="card table-card">
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Reference</th>
+                        <th>Narration</th>
+                        <th class="num">Debit</th>
+                        <th class="num">Credit</th>
+                        <th class="num">Balance</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.From.HasValue)
+                    {
+                        <tr class="text-muted">
+                            <td colspan="5">Opening balance</td>
+                            <td class="num">@Format.Balance(Model.OpeningBalance)</td>
+                        </tr>
+                    }
+                    @foreach (var line in Model.Lines)
+                    {
+                        <tr>
+                            <td>@Format.Date(line.Date)</td>
+                            <td><a asp-controller="Journal" asp-action="Details" asp-route-reference="@line.Reference">@line.Reference</a></td>
+                            <td>@line.Narration</td>
+                            <td class="num">@(line.Debit > 0 ? Format.Amount(line.Debit) : "")</td>
+                            <td class="num">@(line.Credit > 0 ? Format.Amount(line.Credit) : "")</td>
+                            <td class="num">@Format.Balance(line.Balance)</td>
+                        </tr>
+                    }
+                    @if (Model.Lines.Count == 0)
+                    {
+                        <tr><td colspan="6" class="text-center text-muted py-4">No transactions in this period.</td></tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="table-total">
+                        <td colspan="3">Total / Closing balance</td>
+                        <td class="num">@Format.Amount(Model.TotalDebit)</td>
+                        <td class="num">@Format.Amount(Model.TotalCredit)</td>
+                        <td class="num">@Format.Balance(Model.ClosingBalance)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+}

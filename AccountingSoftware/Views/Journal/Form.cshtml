@@ -1,0 +1,102 @@
+@using System.Text.Json
+@model JournalFormViewModel
+@{
+    ViewData["Title"] = Model.IsEdit ? "Edit Journal Entry" : "New Journal Entry";
+    string linesJson = JsonSerializer.Serialize(Model.Entry.Lines, new JsonSerializerOptions(JsonSerializerDefaults.Web));
+}
+
+<div class="page-header">
+    <div>
+        <h1>@ViewData["Title"]</h1>
+        @if (Model.IsEdit)
+        {
+            <div class="text-muted">Reference @Model.Entry.Reference</div>
+        }
+    </div>
+</div>
+
+<div id="journalApp"
+     data-save-url="@Url.Action("Save", "Journal")"
+     data-reference="@Model.Entry.Reference"
+     data-lines="@linesJson">
+
+    @Html.AntiForgeryToken()
+
+    <div id="formError" class="alert alert-danger d-none" role="alert"></div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label" for="entryType">Voucher Type</label>
+                    <select id="entryType" class="form-select" disabled="@Model.IsEdit">
+                        @foreach (var type in EntryTypes.All)
+                        {
+                            <option value="@type.Key" selected="@(Model.Entry.Type == type.Key)">@type.Value (@type.Key)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Reference</label>
+                    <input type="text" class="form-control" disabled
+                           value="@(Model.IsEdit ? Model.Entry.Reference : "Generated automatically")" />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label" for="entryDate">Date</label>
+                    <input type="date" id="entryDate" class="form-control" value="@Format.DateInput(Model.Entry.Date)" />
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card table-card mb-3">
+        <div class="table-responsive">
+            <table class="table align-middle" id="linesTable">
+                <thead>
+                    <tr>
+                        <th>Account</th>
+                        <th>Narration</th>
+                        <th class="num">Debit</th>
+                        <th class="num">Credit</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+                <tfoot>
+                    <tr class="table-total">
+                        <td colspan="2">Total</td>
+                        <td class="num" id="totalDebit">0.00</td>
+                        <td class="num" id="totalCredit">0.00</td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" class="text-end text-muted">Difference</td>
+                        <td colspan="2" class="num"><span id="totalDifference" class="balance-ok">0.00</span> <span id="balanceMessage" class="small"></span></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <button type="button" id="addLineButton" class="btn btn-outline-secondary">+ Add Line</button>
+        <div class="ms-auto">
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+            <button type="button" id="saveButton" class="btn btn-primary">Save Entry</button>
+        </div>
+    </div>
+
+    @* Hidden list of accounts. journal.js copies these options into every new line. *@
+    <select id="accountTemplate" class="d-none">
+        <option value="">-- Select account --</option>
+        @foreach (var account in Model.Accounts)
+        {
+            <option value="@account.Value">@account.Text</option>
+        }
+    </select>
+</div>
+
+@section Scripts {
+    <script src="~/js/journal.js" asp-append-version="true"></script>
+}

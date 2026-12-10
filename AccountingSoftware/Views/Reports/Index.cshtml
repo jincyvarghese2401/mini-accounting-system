@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Reports</h1>
+        <div class="text-muted">Choose a report to view</div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <a class="report-link card" asp-action="TrialBalance">
+            <div class="card-body">
+                <h5 class="card-title">Trial Balance</h5>
+                <p class="card-text text-muted mb-0">Debit and credit balance of every account. Both totals must match.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a class="report-link card" asp-action="Ledger">
+            <div class="card-body">
+                <h5 class="card-title">Account Ledger</h5>
+                <p class="card-text text-muted mb-0">All transactions of one account with a running balance.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a class="report-link card" asp-action="ProfitAndLoss">
+            <div class="card-body">
+                <h5 class="card-title">Profit &amp; Loss</h5>
+                <p class="card-text text-muted mb-0">Income minus expenses for a period.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6">
+        <a class="report-link card" asp-action="BalanceSheet">
+            <div class="card-body">
+                <h5 class="card-title">Balance Sheet</h5>
+                <p class="card-text text-muted mb-0">Assets, liabilities and equity on a given date.</p>
+            </div>
+        </a>
+    </div>
+</div>

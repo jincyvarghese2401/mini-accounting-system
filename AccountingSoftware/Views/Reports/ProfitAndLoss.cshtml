@@ -1,0 +1,72 @@
+@model ProfitLossViewModel
+@{
+    ViewData["Title"] = "Profit & Loss";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Profit &amp; Loss</h1>
+        <div class="text-muted">Income minus expenses</div>
+    </div>
+    <button type="button" class="btn btn-outline-secondary d-print-none" onclick="window.print()">Print</button>
+</div>
+
+<div class="card mb-3 d-print-none">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label" for="from">From</label>
+                <input type="date" id="from" name="from" class="form-control" value="@Format.DateInput(Model.From)" />
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label" for="to">To</label>
+                <input type="date" id="to" name="to" class="form-control" value="@Format.DateInput(Model.To)" />
+            </div>
+            <div class="col-md-6">
+                <button type="submit" class="btn btn-primary">Show</button>
+                <a class="btn btn-outline-secondary" asp-action="ProfitAndLoss">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th colspan="2">Income</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Income)
+                {
+                    <tr><td>@line.Code - @line.Name</td><td class="num">@Format.Amount(line.Amount)</td></tr>
+                }
+                @if (Model.Income.Count == 0)
+                {
+                    <tr><td colspan="2" class="text-muted">No income recorded.</td></tr>
+                }
+                <tr class="table-total"><td>Total Income</td><td class="num">@Format.Amount(Model.TotalIncome)</td></tr>
+            </tbody>
+            <thead>
+                <tr><th colspan="2">Expenses</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Expenses)
+                {
+                    <tr><td>@line.Code - @line.Name</td><td class="num">@Format.Amount(line.Amount)</td></tr>
+                }
+                @if (Model.Expenses.Count == 0)
+                {
+                    <tr><td colspan="2" class="text-muted">No expenses recorded.</td></tr>
+                }
+                <tr class="table-total"><td>Total Expenses</td><td class="num">@Format.Amount(Model.TotalExpenses)</td></tr>
+            </tbody>
+            <tfoot>
+                <tr class="table-total">
+                    <td>@(Model.NetProfit >= 0 ? "Net Profit" : "Net Loss")</td>
+                    <td class="num @(Model.NetProfit >= 0 ? "balance-ok" : "balance-bad")">@Format.Amount(Model.NetProfit)</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

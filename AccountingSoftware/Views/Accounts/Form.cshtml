@@ -1,0 +1,51 @@
+@model AccountFormViewModel
+@{
+    bool isEdit = Model.Account.Id != 0;
+    ViewData["Title"] = isEdit ? "Edit Account" : "New Account";
+}
+
+<div class="page-header">
+    <h1>@ViewData["Title"]</h1>
+</div>
+
+<div class="card form-card">
+    <div class="card-body">
+        <form asp-action="@(isEdit ? "Edit" : "Create")" method="post" novalidate>
+            <input type="hidden" asp-for="Account.Id" />
+
+            <div class="mb-3">
+                <label asp-for="Account.AccountCode" class="form-label"></label>
+                <input asp-for="Account.AccountCode" class="form-control" maxlength="20" />
+                <span asp-validation-for="Account.AccountCode" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Account.AccountName" class="form-label"></label>
+                <input asp-for="Account.AccountName" class="form-control" maxlength="100" />
+                <span asp-validation-for="Account.AccountName" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Account.AccountType" class="form-label"></label>
+                <select asp-for="Account.AccountType" asp-items="Model.AccountTypes" class="form-select">
+                    <option value="">-- Select type --</option>
+                </select>
+                <span asp-validation-for="Account.AccountType" class="text-danger"></span>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Account.Country" class="form-label"></label>
+                <select asp-for="Account.Country" asp-items="Model.Countries" class="form-select">
+                    <option value="">-- Select country (optional) --</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn btn-primary">@(isEdit ? "Save Changes" : "Create Account")</button>
+            <a class="btn btn-outline-secondary" asp-action="Index">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

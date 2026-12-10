@@ -1,0 +1,53 @@
+@model JournalEntry
+@{
+    ViewData["Title"] = "Entry " + Model.Reference;
+}
+
+<div class="page-header">
+    <div>
+        <h1>@Model.Reference</h1>
+        <div class="text-muted">@EntryTypes.GetName(Model.Type) &middot; @Format.Date(Model.Date)</div>
+    </div>
+    <div class="d-print-none">
+        <a class="btn btn-outline-secondary" asp-action="Index">Back</a>
+        <button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print</button>
+        <a class="btn btn-primary" asp-action="Edit" asp-route-reference="@Model.Reference">Edit</a>
+        <form asp-action="Delete" asp-route-reference="@Model.Reference" method="post" class="d-inline"
+              data-confirm="Delete journal entry @Model.Reference?">
+            <button type="submit" class="btn btn-outline-danger">Delete</button>
+        </form>
+    </div>
+</div>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>Account</th>
+                    <th>Narration</th>
+                    <th class="num">Debit</th>
+                    <th class="num">Credit</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var line in Model.Lines)
+                {
+                    <tr>
+                        <td>@line.AccountCode - @line.AccountName</td>
+                        <td>@line.Narration</td>
+                        <td class="num">@(line.Debit > 0 ? Format.Amount(line.Debit) : "")</td>
+                        <td class="num">@(line.Credit > 0 ? Format.Amount(line.Credit) : "")</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="table-total">
+                    <td colspan="2">Total</td>
+                    <td class="num">@Format.Amount(Model.TotalDebit)</td>
+                    <td class="num">@Format.Amount(Model.TotalCredit)</td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>

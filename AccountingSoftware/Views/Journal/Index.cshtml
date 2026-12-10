@@ -1,0 +1,85 @@
+@model JournalListViewModel
+@{
+    ViewData["Title"] = "Journal Entries";
+}
+
+<div class="page-header">
+    <div>
+        <h1>Journal Entries</h1>
+        <div class="text-muted">All vouchers posted to the books</div>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">+ New Entry</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label" for="from">From</label>
+                <input type="date" id="from" name="from" class="form-control" value="@Format.DateInput(Model.From)" />
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label" for="to">To</label>
+                <input type="date" id="to" name="to" class="form-control" value="@Format.DateInput(Model.To)" />
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <label class="form-label" for="type">Type</label>
+                <select id="type" name="type" class="form-select">
+                    <option value="">All types</option>
+                    @foreach (var type in EntryTypes.All)
+                    {
+                        <option value="@type.Key" selected="@(Model.Type == type.Key)">@type.Value</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-6 col-md-3">
+                <button type="submit" class="btn btn-primary">Filter</button>
+                <a class="btn btn-outline-secondary" asp-action="Index">Clear</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card table-card">
+    @if (Model.Entries.Count == 0)
+    {
+        <div class="empty-state">No journal entries found.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Reference</th>
+                        <th>Type</th>
+                        <th>Narration</th>
+                        <th class="num">Amount</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var entry in Model.Entries)
+                    {
+                        <tr>
+                            <td>@Format.Date(entry.Date)</td>
+                            <td class="fw-semibold"><a asp-action="Details" asp-route-reference="@entry.Reference">@entry.Reference</a></td>
+                            <td>@EntryTypes.GetName(entry.Type)</td>
+                            <td>@entry.Narration</td>
+                            <td class="num">@Format.Amount(entry.Amount)</td>
+                            <td class="text-end">
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-reference="@entry.Reference">View</a>
+                                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-reference="@entry.Reference">Edit</a>
+                                <form asp-action="Delete" asp-route-reference="@entry.Reference" method="post" class="d-inline"
+                                      data-confirm="Delete journal entry @entry.Reference?">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
